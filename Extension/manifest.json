@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pace 视频倍速",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "用滑块、预设或快捷键调节网页视频速度，按需记住每个网站的倍速。",
   "icons": {
     "48": "icons/pace-48.png",

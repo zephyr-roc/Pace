@@ -5,3 +5,8 @@ node_modules/
 __pycache__/
 *.xcuserstate
 xcuserdata/
+*.p12
+*.p8
+*.keychain-db
+*.provisionprofile
+.env
