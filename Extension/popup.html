@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pace 视频倍速</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="speed.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1><img src="icons/pace-96.png" alt="" width="23" height="23">Pace</h1>
+    <div id="source" hidden>
+      <i id="dot"></i><span id="status"></span>
+      <svg id="chevrons" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3-3 3 3m-6 4 3 3 3-3"/></svg>
+      <select id="videos" aria-label="选择要调速的视频"></select>
+    </div>
+  </header>
+  <section id="empty" aria-live="polite">
+    <svg viewBox="0 0 54 42" aria-hidden="true">
+      <rect x="3" y="3" width="48" height="36" rx="9"/>
+      <path fill="currentColor" stroke="none" d="M22 13.9q0-2 1.9-.9l11 6.8q2 1.2 0 2.4l-11 6.8Q22 30.1 22 28.1Z"/>
+    </svg>
+    <h2 id="emptyTitle">正在查找视频…</h2>
+    <p id="hint"></p>
+    <button id="retry" hidden>重新查找</button>
+  </section>
+  <main hidden>
+    <div class="dial">
+      <button id="down" aria-label="减速 0.1 倍" title="减速 0.1×">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <output for="slider" aria-label="播放速度"><b id="readout">1.00</b><span>×</span></output>
+      <button id="up" aria-label="加速 0.1 倍" title="加速 0.1×">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>
+      </button>
+    </div>
+    <input id="slider" type="range" min="0.25" max="4" step="0.05" value="1" aria-label="播放速度">
+    <div class="scale" aria-hidden="true">
+      <span>0.25</span><span>1</span><span>2</span><span>3</span><span>4</span>
+    </div>
+    <div id="presets" role="group" aria-label="常用倍速"></div>
+    <div class="options">
+      <label>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/>
+        </svg>
+        <span>记住此站倍速<small id="host"></small></span>
+        <input type="checkbox" role="switch" id="remember" aria-label="记住此站倍速">
+      </label>
+      <label>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4.5v2"/>
+        </svg>
+        <span>锁定当前倍速</span>
+        <input type="checkbox" role="switch" id="lock" aria-label="锁定当前视频的倍速">
+      </label>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <footer>
+      <span><kbd>⌥</kbd> <kbd>[</kbd> <kbd>]</kbd> 调速</span>
+      <span><kbd>⌥</kbd> <kbd>\</kbd> 切换原速</span>
+    </footer>
+  </main>
+</body>
+</html>

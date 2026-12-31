@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pace · 本地视频测试</title>
+<style>
+  * { box-sizing: border-box; }
+  body { background: #f4f4fa; color: #202029; margin: 0 auto; max-width: 1040px; padding: 36px 24px; font: 15px/1.6 system-ui,sans-serif; }
+  h1 { font-size: 23px; letter-spacing: -.03em; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  section { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)); gap: 14px; }
+  article { background: white; padding: 18px; border-radius: 20px; box-shadow: 0 2px 9px #2d235309; }
+  video,iframe { width: 100%; display: block; border-radius: 10px; aspect-ratio: 16/9; background: #211e42; border: 0; }
+  iframe { aspect-ratio: 1.47; background: transparent; }
+  button, input { color: #5844dc; border: 0; background: #eceafd; border-radius: 9px; font: inherit; padding: 6px 11px; margin: 6px 4px 0 0; }
+  input { max-width: 100%; color: inherit; }
+  button { cursor: pointer; }
+  output { display: block; margin-top: 9px; font-weight: 650; font-variant-numeric: tabular-nums; }
+</style>
+<h1>Pace · 视频测试</h1>
+<p>播放视频后，点 Safari 工具栏里的 Pace，或按 ⌥ + ] 加速。下方读数直接来自播放器。计时视频无声，长 12 秒。</p>
+<section>
+  <article>
+    <h2>主播放器</h2>
+    <video src="timer.mp4" controls playsinline loop muted></video>
+    <output></output>
+    <button id="reset">网页改回 1×</button>
+    <button id="replace">模拟换集</button>
+  </article>
+  <article>
+    <h2>嵌入式播放器</h2>
+    <iframe src="frame.html" title="嵌入式视频"></iframe>
+  </article>
+  <article id="extra">
+    <h2>动态添加视频</h2>
+    <button id="add">添加普通视频</button>
+    <button id="shadow">添加开放式 Shadow DOM 视频</button>
+    <div id="slot"></div>
+  </article>
+  <article>
+    <h2>输入框与快捷键</h2>
+    <input type="text" placeholder="在这里按快捷键，倍速应不变">
+    <p>点击空白处退出输入框。按 ⌥ + [ 或 ⌥ + ] 调速，按 ⌥ + \ 在原速与上一个倍速间切换。</p>
+  </article>
+</section>
+<script>
+  function monitor(video, meter) {
+    const update = () => meter.textContent = (video.paused ? "暂停" : "播放中") + " · " + video.playbackRate.toFixed(2) + "×";
+    for (const event of ["pause","play","ratechange","loadedmetadata"]) video.addEventListener(event, update);
+    update();
+  }
+  const main = document.querySelector("article");
+  function current() { return main.querySelector("video"); }
+  monitor(current(), main.querySelector("output"));
+  document.getElementById("reset").onclick = () => { current().playbackRate = 1; };
+  document.getElementById("replace").onclick = () => {
+    const replacement = current().cloneNode();
+    current().replaceWith(replacement);
+    monitor(replacement, main.querySelector("output"));
+    replacement.play().catch(() => {});
+  };
+  function add(shadow) {
+    const wrapper = document.createElement("div");
+    const root = shadow ? wrapper.attachShadow({mode:"open"}) : wrapper;
+    const video = current().cloneNode();
+    video.style.cssText = "display:block;margin:14px 0 6px;width:100%;border-radius:10px";
+    const meter = document.createElement("output");
+    root.append(video, meter);
+    document.getElementById("slot").replaceChildren(wrapper);
+    monitor(video, meter);
+  }
+  document.getElementById("add").onclick = () => add(false);
+  document.getElementById("shadow").onclick = () => add(true);
+</script>
+</html>

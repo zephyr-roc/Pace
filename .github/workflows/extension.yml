@@ -1,0 +1,66 @@
+name: Safari extension
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test extension behavior
+        run: node --test tests/extension.test.cjs
+      - name: Validate the Safari package
+        run: |
+          python3 tools/package.py
+          unzip -t dist/Pace-Safari-*.zip
+      - name: Generate a macOS project with Xcode
+        env:
+          PACE_NO_OPEN: '1'
+        run: |
+          bash Create-Xcode-Project.command macos
+          project="$(find build/macos -name '*.xcodeproj' -type d -prune -print | head -n 1)"
+          xcodebuild -project "$project" -alltargets -configuration Debug -sdk macosx CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Save temporary extension
+        uses: actions/upload-artifact@v6
+        with:
+          name: Pace-Safari
+          path: dist/Pace-Safari-*.zip
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check tag and package version
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open("Extension/manifest.json"))["version"])')"
+          test "$GITHUB_REF_NAME" = "v$version"
+          python3 tools/package.py
+      - name: Publish the installable ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/Pace-Safari-*.zip \
+            --verify-tag --title "Pace $GITHUB_REF_NAME" \
+            --notes "Mac Safari 临时安装请下载 Pace-Safari 开头的 ZIP。在 Safari 设置的开发者面板中选择添加临时扩展。退出 Safari 或满 24 小时后需重新加载。"
