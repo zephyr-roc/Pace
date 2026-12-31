@@ -6,7 +6,7 @@
 
 ## 在 Mac 上试用
 
-1. 下载发布附件中以 `Pace-Safari-` 开头的 ZIP，或下载并解压整个项目，找到内含 `manifest.json` 的 [Extension](Extension) 文件夹。
+1. 下载[最新发布](https://github.com/zephyr-roc/Pace/releases/latest)中以 `Pace-Safari-` 开头的 ZIP，或下载并解压整个项目，找到内含 `manifest.json` 的 [Extension](Extension) 文件夹。
 2. 在 Safari 的「设置 → 高级」中勾选「显示网页开发者功能」。
 3. 进入「设置 → 开发者」，点「添加临时扩展」（Add Temporary Extension），按系统提示确认。选择上面的扩展 ZIP 或 `Extension` 文件夹。整个项目的源码 ZIP 需要先解压。
 4. 在「设置 → 扩展」中启用 Pace，允许它访问要调速的网站。刷新已经打开的视频页面，播放视频后点工具栏的表盘图标。
@@ -79,7 +79,12 @@ python3 -m http.server 8717 --bind 127.0.0.1 --directory tests/site
 
 ## 发布
 
-推送到 `main` 或提交拉取请求时，GitHub Actions 会运行测试、创建临时扩展 ZIP，并在 macOS 上尝试生成和编译不签名的 Xcode 工程。推送与清单版本相符的版本标签（例如 `v1.0.0`）后，工作流会在检查通过时创建 GitHub Release，附上临时安装 ZIP。工作流不使用个人签名证书。
+推送到 `main` 或提交拉取请求时，GitHub Actions 会运行测试、创建临时扩展 ZIP，并在 macOS 上生成和编译不签名的 Xcode 工程。工作流不使用个人签名证书。
+
+更新清单版本号和 [发布说明](tools/release-notes.md) 后，任选一种发布方式。检查通过后，工作流会创建 GitHub Release 并附上临时安装 ZIP。
+
+- 推送与清单版本相符的版本标签，例如 `v1.0.0`。
+- 在 Actions → Safari extension → Run workflow 选择 `main`，勾选发布选项。工作流会为该次构建的提交创建新标签，已有标签不会被覆盖。
 
 ## 许可证
 
